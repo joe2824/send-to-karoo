@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "check": "trek-plugin validate .",
-    "pack": "trek-plugin pack ."
+    "pack": "trek-plugin pack .",
+    "dev": "sh dev/run.sh"
   },
   "devDependencies": {
     "trek-plugin-sdk": "^1.10.0"

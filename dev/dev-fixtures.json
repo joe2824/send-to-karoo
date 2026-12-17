@@ -1,0 +1,22 @@
+{
+  "actingUserId": 1,
+  "config": { "oauth_client_id": "dev-id", "oauth_client_secret": "dev-secret" },
+  "operatorEgressHosts": ["127.0.0.1"],
+  "trips": {
+    "1": {
+      "members": [1],
+      "data": { "id": 1, "user_id": 1, "title": "Vogelsberg", "end_date": "2999-01-01" },
+      "places": [
+        {
+          "id": 11,
+          "trip_id": 1,
+          "name": "Vogelsberg-Runde",
+          "route_geometry": "[[50.35,8.75,130],[50.36,8.76,142],[50.37,8.78,150],[50.4,8.8,160]]",
+          "route_color": "#2f855a"
+        },
+        { "id": 12, "trip_id": 1, "name": "Hotel", "route_geometry": null }
+      ],
+      "days": [{ "id": 5, "trip_id": 1, "day_number": 1, "date": "2027-05-01", "assignments": [{ "place_id": 11 }, { "place_id": 12 }] }]
+    }
+  }
+}

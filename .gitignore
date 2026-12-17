@@ -1,2 +1,5 @@
 node_modules
 plugin.zip
+.trek-dev
+dev-fixtures.json
+!dev/dev-fixtures.json
