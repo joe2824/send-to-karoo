@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!--
+  The store cover, docs/screenshot.png (TREK's store loads exactly that path at the version's
+  commit). It shows the real Karoo tab (docs/tab.png) and a Karoo drawn after the device, without
+  any logo. Render it at twice the size and scale it down, from the repo root:
+
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --allow-file-access-from-files --force-device-scale-factor=2 --window-size=1600,900 \
+      --screenshot=/tmp/cover@2x.png "file://$PWD/docs/cover.html"
+    magick /tmp/cover@2x.png -resize 1600x900 -strip docs/screenshot.png
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color: #111827;
+    background:
+      radial-gradient(900px 600px at 82% 70%, rgba(47, 133, 90, 0.16), transparent 70%),
+      radial-gradient(700px 500px at 10% 0%, rgba(232, 89, 12, 0.08), transparent 70%),
+      linear-gradient(160deg, #f8faf9 0%, #eef3f0 100%);
+    position: relative;
+  }
+
+  /* Heading */
+  .head { position: absolute; left: 80px; top: 44px; display: flex; align-items: center; gap: 22px; }
+  .badge {
+    width: 64px; height: 64px; border-radius: 16px; background: #2f855a;
+    display: grid; place-items: center; box-shadow: 0 8px 20px rgba(47, 133, 90, 0.3);
+  }
+  .head h1 { font-size: 44px; font-weight: 750; letter-spacing: -0.02em; }
+  .head p { font-size: 22px; color: #4b5563; margin-top: 6px; }
+
+  /* Browser window with the real Karoo tab */
+  .window {
+    position: absolute; left: 80px; top: 172px; width: 800px; height: 690px;
+    background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 30px 70px rgba(17, 24, 39, 0.18), 0 2px 6px rgba(17, 24, 39, 0.08);
+    border: 1px solid rgba(17, 24, 39, 0.08);
+  }
+  .bar { height: 44px; background: #f3f4f6; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-bottom: 1px solid #e5e7eb; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #d1d5db; }
+  .url { margin-left: 18px; height: 26px; flex: 1; border-radius: 8px; background: #fff; border: 1px solid #e5e7eb; font-size: 13px; color: #6b7280; display: flex; align-items: center; padding: 0 12px; }
+  .shot {
+    /* The content of docs/screenshot.png (1600 x 900), from the tab bar to the last card. */
+    position: absolute; left: 0; top: 44px; width: 800px; height: 646px;
+    background-image: url("tab.png"); background-repeat: no-repeat;
+    /* x 380-1220, y 116-800 of the 1600 x 900 screenshot, at 0.93. */
+    background-size: 1488px auto; background-position: -344px -108px;
+  }
+
+  /* Sync between TREK and the Karoo */
+  .sync { position: absolute; left: 860px; top: 330px; width: 320px; height: 240px; }
+  .cloud {
+    position: absolute; left: 90px; top: 74px; width: 156px; height: 92px; border-radius: 46px;
+    background: #fff; box-shadow: 0 14px 34px rgba(17, 24, 39, 0.14);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .cloud span { font-size: 15px; font-weight: 650; color: #111827; }
+  .cloud small { font-size: 12px; color: #6b7280; }
+  .chip {
+    position: absolute; left: 76px; top: 190px; padding: 7px 14px; border-radius: 999px;
+    background: #2f855a; color: #fff; font-size: 14px; font-weight: 650; white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(47, 133, 90, 0.3);
+  }
+
+  /* A Karoo drawn after a photo of the user's own: black front, light grey frame and knurled
+     side buttons, wide chin. No logo. */
+  .device { position: absolute; left: 1190px; top: 166px; width: 312px; height: 540px; }
+  /* The body is wider at the bottom than at the top, as on the real device. */
+  .body { position: absolute; inset: 0; filter: drop-shadow(0 34px 40px rgba(17, 24, 39, 0.3)) drop-shadow(0 4px 6px rgba(17, 24, 39, 0.12)); }
+  .face { position: absolute; inset: 0; padding: 52px 36px 96px; }
+  .sensor { position: absolute; right: 84px; bottom: 50px; width: 5px; height: 5px; border-radius: 50%; background: #2a2d31; }
+  .btn {
+    position: absolute; width: 8px; height: 96px; border-radius: 4px;
+    background: repeating-linear-gradient(0deg, #d7d9dc 0 3px, #b9bcc0 3px 5px);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 0 0 1px #9ea3a9;
+  }
+  .btn.l.t { left: 5px; top: 118px; transform: rotate(1.5deg); }
+  .btn.l.b { left: 0px; top: 306px; transform: rotate(1.5deg); }
+  .btn.r.t { left: 299px; top: 118px; transform: rotate(-1.5deg); }
+  .btn.r.b { left: 304px; top: 306px; transform: rotate(-1.5deg); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 4px; overflow: hidden; background: #000; color: #fff; }
+  .status { height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-weight: 700; }
+  .status b { font-size: 17px; letter-spacing: -0.01em; }
+  .status span { font-size: 15px; display: flex; align-items: center; gap: 5px; }
+  .status small { font-size: 11px; font-weight: 700; }
+  .status i { display: inline-block; width: 6px; height: 11px; border-radius: 1px; background: #fff; }
+  .mapwrap { position: relative; height: 280px; }
+  .map { display: block; width: 100%; height: 100%; }
+  .mbtn { position: absolute; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+  .mbtn.light { background: rgba(255, 255, 255, 0.92); border: 1.5px solid #4b5563; }
+  .mbtn.dark { background: #2b2e33; border: 1.5px solid #111; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 3px; padding: 3px 3px 0; }
+  .fields div { text-align: center; padding: 1px 0 2px; border-radius: 7px; }
+  .fields small { display: block; font-size: 7.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #e5e7eb; }
+  .fields b { display: block; font-size: 23px; font-weight: 500; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .fields .blue { background: #8fd3f4; color: #0b1220; }
+  .fields .mint { background: #9ff0c9; color: #0b1220; }
+  .fields .blue small, .fields .mint small { color: #1f2937; }
+  .caption { position: absolute; left: 1196px; width: 300px; top: 736px; text-align: center; font-size: 18px; color: #374151; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="badge">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Send to Karoo</h1>
+      <p>Tours planned in TREK arrive on your Karoo as native routes, with one tap or by auto-sync.</p>
+    </div>
+  </div>
+
+  <div class="window">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url">trek.example.com · Vogelsberg by Bike · Karoo</div></div>
+    <div class="shot"></div>
+  </div>
+
+  <svg class="sync" viewBox="0 0 320 240" style="overflow: visible">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="#2f855a"/>
+      </marker>
+    </defs>
+    <path d="M24 222 C 60 210, 50 128, 88 122" fill="none" stroke="#2f855a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <path d="M248 120 C 280 120, 300 118, 328 104" fill="none" stroke="#2f855a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" marker-end="url(#arrow)"/>
+  </svg>
+  <div class="sync" style="pointer-events: none">
+    <div class="cloud">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2f855a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>
+      </svg>
+      <span>Hammerhead</span>
+      <small>native routes</small>
+    </div>
+    <div class="chip">One tap or auto-sync</div>
+  </div>
+
+  <div class="device">
+    <i class="btn l t"></i><i class="btn l b"></i><i class="btn r t"></i><i class="btn r b"></i>
+    <svg class="body" viewBox="0 0 312 540" width="312" height="540">
+      <defs>
+        <linearGradient id="frame" x1="0" x2="1"><stop offset="0" stop-color="#c4c6c9"/><stop offset=".3" stop-color="#eceef0"/><stop offset=".7" stop-color="#eceef0"/><stop offset="1" stop-color="#c2c4c7"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#26282c"/><stop offset=".6" stop-color="#0b0c0e"/><stop offset="1" stop-color="#060708"/></linearGradient>
+      </defs>
+      <path d="M42 0 L270 0 Q298 0 298.7 28 L311 500 Q312 540 272 540 L40 540 Q0 540 1 500 L13.3 28 Q14 0 42 0 Z" fill="url(#frame)" stroke="#a9adb2" stroke-width="1.2"/>
+      <path d="M42 0 L270 0 Q296 0 296.3 26 L301.6 482 Q302 520 264 520 L48 520 Q10 520 10.4 482 L15.7 26 Q16 0 42 0 Z" fill="url(#glass)"/>
+      <path d="M42 1 L270 1 Q295 1 295.5 26" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2"/>
+    </svg>
+    <div class="face">
+      <div class="screen">
+        <div class="status"><b>1:12:08</b><span><small>87%</small><i></i>10:24</span></div>
+        <div class="mapwrap">
+          <svg class="map" viewBox="0 0 248 280" preserveAspectRatio="xMidYMid slice">
+            <rect width="248" height="280" fill="#bcc8de"/>
+            <path d="M-10 52 L 120 18 L 260 -8" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="13"/>
+            <path d="M-10 128 L 260 70" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="11"/>
+            <path d="M-10 205 L 260 150" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="10"/>
+            <path d="M-10 282 L 260 236" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="8"/>
+            <path d="M70 -10 L 124 300" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="10"/>
+            <path d="M196 -10 L 238 300" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="8"/>
+            <path d="M8 40 C 20 90, 14 150, 30 300" stroke="#7d8aa3" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>
+            <text x="118" y="54" font-size="10" fill="#1f2937" transform="rotate(-11 118 54)" font-family="-apple-system, Arial">Schlossstraße</text>
+            <text x="118" y="122" font-size="10" fill="#1f2937" transform="rotate(-12 118 122)" font-family="-apple-system, Arial">Lindenweg</text>
+            <text x="160" y="160" font-size="10" fill="#1f2937" transform="rotate(-12 160 160)" font-family="-apple-system, Arial">Hauptstraße</text>
+            <path d="M124 300 L 90 105 L 208 81 L 196 -10" stroke="#fff" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M124 300 L 90 105 L 208 81 L 196 -10" stroke="#e8590c" stroke-width="5.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M99 152 L 88 180 L 101 173 L 114 178 Z" fill="#cde33b" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <div class="mbtn dark" style="right: 8px; top: 8px">
+            <svg width="14" height="18" viewBox="0 0 14 18"><path d="M7 0L11 9H3Z" fill="#ef4444"/><path d="M7 18L3 9h8Z" fill="#e5e7eb"/></svg>
+          </div>
+          <div class="mbtn light" style="left: 8px; top: 140px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+          </div>
+          <div class="mbtn light" style="left: 8px; top: 178px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </div>
+          <div class="mbtn light" style="left: 8px; top: 216px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#111827"><path d="M21 3L3 10.5l7.5 3 3 7.5z"/></svg>
+          </div>
+        </div>
+        <div class="fields">
+          <div><small>Speed</small><b>24,6</b></div>
+          <div><small>Dist. to go</small><b>27,4</b></div>
+          <div><small>Climb to go</small><b>412</b></div>
+          <div class="blue"><small>Grade</small><b>4</b></div>
+          <div><small>Avg speed</small><b>22,1</b></div>
+          <div class="mint"><small>Temp.</small><b>18</b></div>
+        </div>
+      </div>
+      <i class="sensor"></i>
+    </div>
+  </div>
+  <div class="caption">On your Karoo</div>
+</body>
+</html>

@@ -4,7 +4,7 @@ Adds a **Karoo** tab to every trip in [TREK](https://github.com/liketrek/TREK). 
 
 [Deutsche Anleitung](#einrichtung-auf-deutsch)
 
-![The Karoo tab: one tour is up to date, one is out of date, one was not sent yet](./docs/screenshot.png)
+![Tours from the Karoo tab in TREK go through Hammerhead to the Karoo, with one tap or by auto-sync](./docs/screenshot.png)
 
 ## What it does
 
@@ -24,6 +24,8 @@ Good to know:
 - Deleting a tour in TREK, or disconnecting under **Settings > Plugins**, leaves its route at Hammerhead.
 
 ## Screenshots
+
+![The Karoo tab: one tour is up to date, one is out of date, one was not sent yet](./docs/tab.png)
 
 | Dark theme | Setup guide for administrators |
 |---|---|
