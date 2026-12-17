@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karoo</title>
+  <!-- trek:ui -->
+  <style>
+    .row { display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
+    .row + .row { border-top: 1px solid var(--border-primary); }
+    label.row { cursor: pointer; }
+    .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #d64545; }
+    .dot.on { background: #1c8a61; }
+    .row .trek-btn { flex: none; }
+    [hidden] { display: none !important; }
+    .words { flex: 1; min-width: 0; }
+    .words b { display: block; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .words span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+    .switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: var(--text-faint); cursor: pointer; transition: background 0.15s; }
+    .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+    .switch:checked { background: #1c8a61; }
+    .switch:checked::after { transform: translateX(16px); }
+    .switch:focus-visible { outline: 2px solid #1c8a61; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <label class="row">
+    <span class="words"><b id="title"></b><span id="hint"></span></span>
+    <input class="switch" type="checkbox" id="auto" disabled />
+  </label>
+  <div class="row" id="account" hidden>
+    <span class="dot" id="dot"></span>
+    <span class="words"><b id="account-title"></b><span id="account-hint"></span></span>
+    <button class="trek-btn trek-btn--secondary" id="disconnect"></button>
+  </div>
+  <script src="./texts.js"></script>
+  <script src="./settings.js"></script>
+</body>
+</html>

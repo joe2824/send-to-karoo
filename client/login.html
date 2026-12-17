@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karoo</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; padding: 24px; box-sizing: border-box; text-align: center; font: 16px/1.5 system-ui, sans-serif; }
+    h1 { margin: 18px 0 6px; font-size: 22px; }
+    p { margin: 0; max-width: 380px; opacity: 0.75; }
+  </style>
+</head>
+<body>
+  <img src="./karoo-app-logo.svg" width="72" height="72" alt="" />
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <script>
+    const german = /^de/i.test(navigator.language);
+    const ok = location.search === '?ok';
+    const words = german
+      ? ok
+        ? ['Hammerhead ist verbunden', 'Du kannst diesen Tab schließen und in TREK deine Touren senden.']
+        : ['Das hat nicht geklappt', 'Schließ diesen Tab. Im Karoo-Tab in TREK steht, woran es lag.']
+      : ok
+        ? ['Hammerhead is connected', 'You can close this tab and send your tours in TREK.']
+        : ['That did not work', 'Close this tab. The Karoo tab in TREK shows the reason.'];
+    document.documentElement.lang = german ? 'de' : 'en';
+    document.getElementById('title').textContent = words[0];
+    document.getElementById('text').textContent = words[1];
+  </script>
+</body>
+</html>

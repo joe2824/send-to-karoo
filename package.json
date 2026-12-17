@@ -1,0 +1,15 @@
+{
+  "name": "send-to-karoo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test",
+    "check": "trek-plugin validate .",
+    "pack": "trek-plugin pack ."
+  },
+  "devDependencies": {
+    "trek-plugin-sdk": "^1.10.0"
+  },
+  "license": "MIT"
+}

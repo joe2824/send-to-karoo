@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>TREK Routes</title>
+  <rect width="512" height="512" rx="112" fill="#1F6F54"/>
+  <path d="M140 404H330A42 42 0 0 0 330 320H182A42 42 0 0 1 182 236H326" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="140" cy="404" r="40" fill="#FFFFFF"/>
+  <circle cx="140" cy="404" r="16" fill="#1F6F54"/>
+  <path d="M356 244C356 244 284 180 284 132A72 72 0 0 1 428 132C428 180 356 244 356 244Z" fill="#FFD34D" stroke="#1F6F54" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="356" cy="132" r="26" fill="#1F6F54"/>
+</svg>

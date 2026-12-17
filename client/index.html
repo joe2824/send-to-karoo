@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karoo</title>
+  <!-- trek:ui -->
+  <style>
+    :root { --route: #1c8a61; --outdated: #b26a00; --card: var(--m-card, var(--bg-card)); --line: var(--m-cbr, var(--border-primary)); }
+    [data-theme="dark"] { --route: #4fd0a0; --outdated: #f4b85a; }
+    /* TREK never scrolls a trip tab itself, so the page has to. */
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    .page { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 40px; }
+    h1, h2, p, ol { margin: 0; }
+    [hidden] { display: none !important; }
+
+    .head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .badge { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; color: #fff; background: #1c8a61; }
+    .head h1 { font-size: 21px; font-weight: 700; line-height: 1.25; }
+    .head p { font-size: 14px; color: var(--text-muted); }
+    .head-text { flex: 1; min-width: 0; }
+    .status { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #d64545; }
+    .status.on { background: var(--route); }
+
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+    .notice { display: flex; align-items: center; gap: 18px; padding: 22px; }
+    .notice h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .notice p { font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+    .notice > div { flex: 1; min-width: 0; }
+    .plain { padding: 28px; text-align: center; color: var(--text-muted); }
+
+    .day { margin: 22px 4px 10px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .day:first-child { margin-top: 0; }
+    .tour { display: flex; align-items: center; gap: 16px; padding: 12px; }
+    .tour + .tour { margin-top: 10px; }
+    .preview { flex: none; width: 84px; height: 84px; border-radius: 12px; color: var(--route); background: color-mix(in srgb, currentColor 11%, transparent); }
+    [data-theme="dark"] .preview { filter: brightness(1.5); }
+    .tour-text { flex: 1; min-width: 0; }
+    .tour-name { font-size: 16px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+    .tour-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 14px; color: var(--text-muted); }
+    .state { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .state-sent { color: var(--route); }
+    .state-changed { color: var(--outdated); }
+    .state-removed { color: var(--text-muted); }
+    .tour-changed { border-color: var(--outdated); background: color-mix(in srgb, var(--outdated) 6%, var(--card)); }
+    .tour .trek-btn { flex: none; gap: 8px; }
+    .auto { display: flex; align-items: center; gap: 18px; padding: 14px 18px; margin-bottom: 22px; cursor: pointer; }
+    .auto > span { flex: 1; min-width: 0; }
+    .auto b { display: block; font-size: 15px; font-weight: 650; }
+    .auto span span { font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+    .look { display: flex; align-items: center; gap: 14px; margin: 16px 4px 0; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+    .look p { flex: 1; min-width: 0; }
+    .look.failed { color: var(--outdated); }
+    .look code { display: block; color: var(--text-muted); overflow-wrap: anywhere; user-select: text; }
+    .look .trek-btn { flex: none; }
+    .switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: var(--text-faint); cursor: pointer; transition: background 0.15s; }
+    .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+    .switch:checked { background: #1c8a61; }
+    .switch:checked::after { transform: translateX(16px); }
+    .switch:focus-visible, .gear:focus-visible { outline: 2px solid var(--route); outline-offset: 2px; }
+    .gear { flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 10px; color: var(--text-muted); background: none; cursor: pointer; }
+    .gear:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    [data-reduce-motion] .spin { animation: none; }
+
+    #setup { margin-top: 24px; }
+    #setup summary { display: flex; align-items: center; gap: 10px; padding: 18px 22px; font-size: 16px; font-weight: 650; cursor: pointer; list-style: none; }
+    #setup summary::-webkit-details-marker { display: none; }
+    #setup [data-icon] { display: grid; }
+    #setup [data-icon="chevron"] { margin-inline-start: auto; color: var(--text-muted); transition: transform 0.15s; }
+    #setup[open] [data-icon="chevron"] { transform: rotate(180deg); }
+    .setup-body { padding: 0 22px 22px; }
+    .setup-body > p { font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+    #setup ol { margin: 20px 0; padding: 0; list-style: none; counter-reset: step; }
+    #setup li { position: relative; padding: 4px 0 20px 46px; font-size: 15px; line-height: 1.5; counter-increment: step; }
+    #setup li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--route); background: color-mix(in srgb, var(--route) 13%, transparent); }
+    #setup li:not(:last-child)::after { content: ''; position: absolute; left: 14.5px; top: 36px; bottom: 6px; width: 1px; background: var(--line); }
+    #setup li:last-child { padding-bottom: 4px; }
+    #setup a { color: var(--route); font-weight: 600; text-underline-offset: 3px; }
+    .copy { display: flex; gap: 8px; margin-top: 10px; }
+    .copy input { flex: 1; min-width: 0; text-overflow: ellipsis; }
+    .copy button { flex: none; }
+    .logo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 10px; }
+    .logo img { width: 56px; height: 56px; }
+    .logo span { flex: 1 1 200px; font-size: 13px; color: var(--text-muted); }
+    .actions { margin-top: 10px; }
+    .check { margin-top: 10px; font-size: 14px; }
+    .check-accepted { color: var(--route); }
+    .check-same, .check-missing, .check-unreachable, .check-failed { color: var(--outdated); }
+    .check code { display: block; margin-top: 4px; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; user-select: text; }
+    .hint { padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--route) 8%, transparent); }
+
+    @media (max-width: 600px) {
+      main { padding: 16px 14px 32px; }
+      .head p { display: none; }
+      .notice { flex-direction: column; align-items: stretch; }
+      .notice .badge { display: none; }
+      .tour { flex-wrap: wrap; gap: 12px; }
+      .preview { width: 64px; height: 64px; }
+      .tour-text { flex-basis: calc(100% - 80px); }
+      .tour .trek-btn { width: 100%; justify-content: center; }
+      .head { gap: 12px; }
+      .head h1 { font-size: 19px; }
+      .copy { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page"><main>
+    <header class="head">
+      <span class="badge" data-icon="bike"></span>
+      <div class="head-text"><h1 id="title"></h1><p id="subtitle"></p></div>
+      <span class="status" id="status" role="img" hidden></span>
+      <button class="gear" id="settings" data-icon="gear"></button>
+    </header>
+    <section class="panel notice" id="connect" hidden>
+      <div><h2 id="connect-title"></h2><p id="connect-text"></p><p class="check check-failed" id="connect-error" hidden></p></div>
+      <button class="trek-btn trek-btn--primary" id="connect-button"></button>
+    </section>
+    <p class="panel plain" id="message" hidden></p>
+    <label class="panel auto" id="auto" hidden>
+      <span><b id="auto-title"></b><span id="auto-hint"></span></span>
+      <input class="switch" type="checkbox" id="auto-switch" />
+    </label>
+    <section id="tours"></section>
+    <div class="look" id="look" hidden><p id="look-text"></p><button class="trek-btn trek-btn--secondary" id="look-button"></button></div>
+    <details class="panel" id="setup" open hidden>
+      <summary><span data-icon="wrench"></span><span id="setup-title"></span><span data-icon="chevron"></span></summary>
+      <div class="setup-body">
+        <p id="setup-intro"></p>
+        <ol id="setup-steps"></ol>
+        <p class="hint" id="setup-note"></p>
+      </div>
+    </details>
+  </main></div>
+  <script src="./texts.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

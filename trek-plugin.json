@@ -1,0 +1,57 @@
+{
+  "id": "send-to-karoo",
+  "name": "Karoo",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Joel",
+  "description": "Adds a button that sends a trip's tours to a Hammerhead Karoo as native routes.",
+  "type": "trip-page",
+  "trek": ">=5.0.0 <6.0.0",
+  "nativeModules": false,
+  "permissions": [
+    "db:own",
+    "db:read:trips",
+    "http:outbound:api.hammerhead.io",
+    "hook:user-data",
+    "hook:trip-warning-provider",
+    "hook:trip-card-provider"
+  ],
+  "requiredAddons": [
+    "tours"
+  ],
+  "pluginDependencies": [],
+  "icon": "Bike",
+  "tags": [
+    "karoo",
+    "hammerhead",
+    "sram",
+    "cycling",
+    "gpx"
+  ],
+  "license": "MIT",
+  "egress": [
+    "api.hammerhead.io"
+  ],
+  "settings": [
+    {
+      "key": "oauth_client_id",
+      "label": "Hammerhead Client ID",
+      "hint": "Step-by-step guide: open the Karoo tab of any trip as an administrator. / Anleitung: als Admin den Karoo-Tab einer Reise öffnen.",
+      "input_type": "text",
+      "required": true,
+      "secret": true,
+      "scope": "instance"
+    },
+    {
+      "key": "oauth_client_secret",
+      "label": "Hammerhead Client Secret",
+      "input_type": "text",
+      "required": true,
+      "secret": true,
+      "scope": "instance"
+    }
+  ],
+  "capabilities": {
+    "settingsUi": true
+  }
+}
