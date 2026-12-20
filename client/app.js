@@ -1,6 +1,5 @@
 'use strict';
 
-const GUIDE_URL = 'https://support.hammerhead.io/hc/en-us/articles/43558376710683-Creating-a-Developer-Account';
 const BUTTON = { new: 'send', changed: 'update', sent: 'resend', removed: 'send' };
 const STATE_ICON = { sent: 'check', changed: 'refresh', removed: 'cross' };
 const ICONS = {
@@ -18,8 +17,9 @@ const ICONS = {
 let context = null;
 let data = null;
 let loadFailed = false;
+// Whether the guide was last opened (true) or folded (false) by the page itself.
+let foldedFor = null;
 let loadId = 0;
-let check = null;
 // The last answer about which routes Hammerhead still has: { ok, listed, time } or { ok, code, detail }.
 let look = null;
 const sending = new Set();
@@ -28,13 +28,6 @@ const tried = new Set();
 
 const byId = (id) => document.getElementById(id);
 const text = () => (/^de/i.test((context && context.locale) || '') ? TEXT.de : TEXT.en);
-
-function element(tag, className, content) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (content) node.textContent = content;
-  return node;
-}
 
 function svg(tag, attributes, children = []) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -115,107 +108,6 @@ function tourCard(tour) {
   return card;
 }
 
-/** Where the browser has TREK open. The TREK phone app has an origin of its own, which Hammerhead cannot return to. */
-function trekOrigin() {
-  return /^https?:\/\/(?!localhost$)/.test(context.hostOrigin || '') ? context.hostOrigin : '';
-}
-
-/** The address Hammerhead returns to after the login. */
-function redirectUrl() {
-  return `${trekOrigin() || 'https://<trek>'}/api/plugins/send-to-karoo/callback`;
-}
-
-function copyField(value, t) {
-  const row = element('div', 'copy');
-  const field = element('input', 'trek-input');
-  field.readOnly = true;
-  field.value = value;
-  field.setAttribute('aria-label', 'Redirect URL');
-  const button = element('button', 'trek-btn trek-btn--secondary', t.copy);
-  button.addEventListener('click', () => {
-    field.select();
-    // The frame has no access to navigator.clipboard.
-    if (document.execCommand('copy')) trek.notify('success', t.copied);
-  });
-  row.append(field, button);
-  return row;
-}
-
-/** The sandbox blocks downloads, so the host opens the file in a tab of its own. */
-function logoField(t) {
-  const url = new URL('./karoo-app-logo.svg', location.href).href;
-  const row = element('div', 'logo');
-  const image = element('img');
-  image.src = url;
-  image.alt = '';
-  const button = element('button', 'trek-btn trek-btn--secondary', t.logo);
-  button.addEventListener('click', () => trek.openExternal(url));
-  row.append(image, button, element('span', '', t.logoHint));
-  return row;
-}
-
-function adminField(t) {
-  const row = element('div', 'actions');
-  const open = element('button', 'trek-btn trek-btn--primary', t.admin);
-  open.addEventListener('click', () => trek.navigate('/admin?tab=plugins'));
-  row.append(open);
-  return row;
-}
-
-async function checkSetup() {
-  check = { result: 'running', detail: '' };
-  render();
-  try {
-    check = await trek.invoke('/check', { method: 'POST', body: { origin: trekOrigin() } });
-  } catch {
-    check = { result: 'failed', detail: '' };
-  }
-  render();
-}
-
-function checkField(t) {
-  const row = element('div', 'actions');
-  const button = element('button', 'trek-btn trek-btn--secondary', t.check);
-  button.disabled = Boolean(check && check.result === 'running');
-  button.addEventListener('click', checkSetup);
-  row.append(button);
-  if (check) {
-    const result = element('p', `check check-${check.result}`, t.checks[check.result]);
-    if (check.detail) result.append(element('code', '', check.detail));
-    row.append(result);
-  }
-  return row;
-}
-
-function guideLink(t) {
-  const link = element('a', '', t.link);
-  link.href = GUIDE_URL;
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    trek.openExternal(GUIDE_URL);
-  });
-  return link;
-}
-
-function renderSetup(visible) {
-  const t = text().setup;
-  const setup = byId('setup');
-  setup.hidden = !visible;
-  if (!visible) return;
-  byId('setup-title').textContent = t.title;
-  byId('setup-intro').textContent = t.intro;
-  byId('setup-note').textContent = t.note;
-  byId('setup-steps').replaceChildren(...t.steps.map(([words, extra]) => {
-    const item = element('li', '', words);
-    if (extra === 'link') item.append(guideLink(t));
-    if (extra === 'logo') item.append(logoField(t));
-    if (extra === 'admin') item.append(adminField(t));
-    if (extra === 'check') item.append(checkField(t));
-    if (extra === 'redirect') item.append(copyField(redirectUrl(), t));
-    return item;
-  }));
-}
-
 function statusMessage(t, isAdmin) {
   if (loadFailed) return t.loadFailed;
   if (!data) return t.loading;
@@ -240,7 +132,8 @@ function render() {
   byId('connect-title').textContent = t.connectTitle;
   byId('connect-text').textContent = data && !data.loginUrl ? t.connectBrowser : t.connectText;
   byId('connect-button').textContent = t.connectButton;
-  byId('connect-button').hidden = !data || !data.loginUrl;
+  // No sign-in for an administrator while Hammerhead refuses the setup: it would only fail there.
+  byId('connect-button').hidden = !data || !data.loginUrl || (isAdmin && checkFailed());
   const loginError = data && data.loginError;
   byId('connect-error').hidden = !loginError;
   byId('connect-error').replaceChildren(t.loginFailed, element('code', '', loginError));
@@ -260,7 +153,16 @@ function render() {
     ...group.tours.map(tourCard),
   ]));
   // Once everything is set up the guide is only in the way; it returns when the connection is gone.
-  renderSetup(isAdmin && Boolean(data) && !ready);
+  renderSetup(isAdmin && Boolean(data) && !ready, context, t.setup, render);
+  // With the credentials entered only the login is left, so the guide folds to its title.
+  // Only when that changes, so that opening it by hand is not undone by the next render.
+  // It opens again when Hammerhead does not accept them, with the reason at the check.
+  if (isAdmin && data && data.configured && !data.connected) autoCheck(context, render);
+  const open = Boolean(data) && (!data.configured || checkFailed());
+  if (data && open !== foldedFor) {
+    foldedFor = open;
+    byId('setup').open = open;
+  }
 }
 
 /** Says how far the list can be trusted: when Hammerhead was asked, or why it could not be. */
@@ -283,7 +185,7 @@ function renderLook(t, ready) {
 async function load(again = false) {
   const id = ++loadId;
   try {
-    const result = await trek.invoke(`/tours?tripId=${encodeURIComponent(context.tripId)}&origin=${encodeURIComponent(trekOrigin())}`);
+    const result = await trek.invoke(`/tours?tripId=${encodeURIComponent(context.tripId)}&origin=${encodeURIComponent(trekOrigin(context))}`);
     if (id !== loadId) return;
     data = result;
     loadFailed = false;
@@ -372,7 +274,9 @@ byId('look-button').addEventListener('click', signIn);
 byId('auto-switch').addEventListener('change', (event) => setAutoSync(event.target.checked));
 byId('settings').addEventListener('click', () => trek.navigate('/settings?tab=plugins'));
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && context) load();
+  if (document.hidden || !context) return;
+  forgetFailedCheck();
+  load();
 });
 trek.onContext((next) => {
   const tripChanged = !context || context.tripId !== next.tripId;

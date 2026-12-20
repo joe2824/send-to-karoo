@@ -74,7 +74,8 @@ async function requestToken(app, grant) {
 
 /**
  * Asks for a token with a made-up code, once with the stored secret and once with a wrong one:
- * only a different answer shows that the stored secret is accepted.
+ * only a different answer shows that the stored secret is accepted. The redirect URL has to be the
+ * one entered at Hammerhead: with any other, both secrets get the same answer.
  */
 async function checkClient(app, redirectUri) {
   const grant = { grant_type: 'authorization_code', code: 'connection-check', redirect_uri: redirectUri };
@@ -82,7 +83,10 @@ async function checkClient(app, redirectUri) {
     const [stored, wrong] = await Promise.all(
       [app, { ...app, secret: 'wrong-secret' }].map(async (a) => describe(await postToken(a, grant), a.secret)),
     );
-    return { result: stored === wrong ? 'same' : 'accepted', detail: stored };
+    if (stored !== wrong) return { result: 'accepted', detail: stored };
+    // Hammerhead looks at the Client ID and the redirect URL before the secret, and answers a pair
+    // it does not know with "invalid_auth_request" whatever the secret is.
+    return { result: /invalid_auth_request/.test(stored) ? 'address' : 'same', detail: stored };
   } catch (err) {
     return { result: 'unreachable', detail: err.detail };
   }

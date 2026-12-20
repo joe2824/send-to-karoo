@@ -73,24 +73,6 @@
     #setup[open] [data-icon="chevron"] { transform: rotate(180deg); }
     .setup-body { padding: 0 22px 22px; }
     .setup-body > p { font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
-    #setup ol { margin: 20px 0; padding: 0; list-style: none; counter-reset: step; }
-    #setup li { position: relative; padding: 4px 0 20px 46px; font-size: 15px; line-height: 1.5; counter-increment: step; }
-    #setup li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--route); background: color-mix(in srgb, var(--route) 13%, transparent); }
-    #setup li:not(:last-child)::after { content: ''; position: absolute; left: 14.5px; top: 36px; bottom: 6px; width: 1px; background: var(--line); }
-    #setup li:last-child { padding-bottom: 4px; }
-    #setup a { color: var(--route); font-weight: 600; text-underline-offset: 3px; }
-    .copy { display: flex; gap: 8px; margin-top: 10px; }
-    .copy input { flex: 1; min-width: 0; text-overflow: ellipsis; }
-    .copy button { flex: none; }
-    .logo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 10px; }
-    .logo img { width: 56px; height: 56px; }
-    .logo span { flex: 1 1 200px; font-size: 13px; color: var(--text-muted); }
-    .actions { margin-top: 10px; }
-    .check { margin-top: 10px; font-size: 14px; }
-    .check-accepted { color: var(--route); }
-    .check-same, .check-missing, .check-unreachable, .check-failed { color: var(--outdated); }
-    .check code { display: block; margin-top: 4px; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; user-select: text; }
-    .hint { padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--route) 8%, transparent); }
 
     @media (max-width: 600px) {
       main { padding: 16px 14px 32px; }
@@ -103,7 +85,6 @@
       .tour .trek-btn { width: 100%; justify-content: center; }
       .head { gap: 12px; }
       .head h1 { font-size: 19px; }
-      .copy { flex-direction: column; }
     }
   </style>
 </head>
@@ -136,6 +117,7 @@
     </details>
   </main></div>
   <script src="./texts.js"></script>
+  <script src="./setup.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

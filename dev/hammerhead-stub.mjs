@@ -16,6 +16,15 @@ http
       const url = new URL(req.url, 'http://stub');
       console.log(`[hammerhead] ${req.method} ${url.pathname}${url.search}`);
       if (url.pathname === '/v1/auth/oauth/token') {
+        const form = new URLSearchParams(body);
+        // The guide's check, answered the way Hammerhead does: an unknown Client ID or redirect URL
+        // first, then a wrong secret, and a made-up code last.
+        if (form.get('code') === 'connection-check') {
+          const known = form.get('client_id') === 'dev-id' && /^https?:\/\/[^/]+\/api\/plugins\/send-to-karoo\/callback$/.test(form.get('redirect_uri') || '');
+          if (!known) return send(res, 401, { message: 'invalid_auth_request' });
+          if (form.get('client_secret') !== 'dev-secret') return send(res, 401, { error: 'invalid_client', error_description: 'Client authentication failed' });
+          return send(res, 401, { error: 'invalid_token_request' });
+        }
         return send(res, 200, { access_token: `tok-${Date.now()}`, refresh_token: 'ref', expires_in: 3600 });
       }
       if (req.method === 'GET' && url.pathname === '/v1/api/routes') {

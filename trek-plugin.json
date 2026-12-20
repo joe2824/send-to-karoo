@@ -1,7 +1,7 @@
 {
   "id": "send-to-karoo",
   "name": "Karoo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 1,
   "author": "Joel",
   "description": "Adds a button that sends a trip's tours to a Hammerhead Karoo as native routes.",
@@ -36,7 +36,7 @@
     {
       "key": "oauth_client_id",
       "label": "Hammerhead Client ID",
-      "hint": "Step-by-step guide: open the Karoo tab of any trip as an administrator. / Anleitung: als Admin den Karoo-Tab einer Reise öffnen.",
+      "hint": "Once per TREK: create an app at https://dashboard.hammerhead.io/settings#api_settings. The logo file and the redirect URL for it are ready in the guide under Settings > Plugins.",
       "input_type": "text",
       "required": true,
       "secret": true,
@@ -45,9 +45,18 @@
     {
       "key": "oauth_client_secret",
       "label": "Hammerhead Client Secret",
+      "hint": "Not the webhook secret. Afterwards every user signs in with their own SRAM account.",
       "input_type": "text",
       "required": true,
       "secret": true,
+      "scope": "instance"
+    }
+  ],
+  "actions": [
+    {
+      "key": "checkCredentials",
+      "label": "Check credentials",
+      "hint": "Save first.",
       "scope": "instance"
     }
   ],

@@ -70,6 +70,7 @@ async function listTours(req, ctx) {
     readLogin(ctx, req.user.id),
     wantsAutoSync(ctx, req.user.id, tripId),
   ]);
+  await rememberOrigin(ctx, req.user, req.query.origin);
   const app = client(ctx);
   const sentByPlace = new Map(sentRows.map((row) => [Number(row.place_id), row]));
   return json(200, {
@@ -226,8 +227,17 @@ async function setAutoSync(req, ctx) {
 }
 
 async function getPreferences(req, ctx) {
+  await rememberOrigin(ctx, req.user, req.query.origin);
   const [autoSync, login] = await Promise.all([readDefault(ctx, req.user.id), readLogin(ctx, req.user.id)]);
-  return json(200, { autoSync, connected: Boolean(login.tokens) });
+  const app = client(ctx);
+  return json(200, {
+    autoSync,
+    connected: Boolean(login.tokens),
+    configured: Boolean(app),
+    // As in the Karoo tab, so that a rider can sign in from the settings as well.
+    loginUrl: app ? loginUrl(app, req.user.id, req.query.origin) : null,
+    loginError: login.error,
+  });
 }
 
 async function setPreferences(req, ctx) {
@@ -235,11 +245,50 @@ async function setPreferences(req, ctx) {
   return json(200, { ok: true });
 }
 
+// Where an administrator's browser has TREK open. The server is not told its own address, and the
+// button in the instance settings has no browser page of the plugin to ask.
+let trekOrigin = null;
+
+/** Notes the address an administrator's browser reports, for the check in the instance settings. */
+async function rememberOrigin(ctx, user, origin) {
+  if (!user.isAdmin || origin === trekOrigin || !/^https?:\/\/[a-z0-9.:[\]-]+$/i.test(origin || '')) return;
+  trekOrigin = origin;
+  // Not worth failing the page for: the check then asks with what the last start knew.
+  await exec(
+    ctx,
+    "INSERT INTO facts (name, value) VALUES ('origin', ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value",
+    origin,
+  ).catch(() => {});
+}
+
 async function checkSetup(req, ctx) {
   if (!req.user.isAdmin) return json(403, { error: 'administrators only' });
+  const origin = String((req.body || {}).origin || '');
+  await rememberOrigin(ctx, req.user, origin);
   const app = client(ctx);
   if (!app) return json(200, { result: 'missing', detail: '' });
-  return json(200, await checkClient(app, String((req.body || {}).origin || '') + CALLBACK_PATH));
+  return json(200, await checkClient(app, origin + CALLBACK_PATH));
+}
+
+const CHECK_MESSAGE = {
+  accepted: 'Hammerhead accepts the Client ID and the Client Secret.',
+  same: 'Hammerhead answers just as it does to a wrong secret. Copy the Client ID and the Client Secret again and save them.',
+  address: 'Hammerhead does not know this Client ID with the redirect URL of this TREK. Enter the URL from the guide at Hammerhead exactly as it is, and copy the Client ID again.',
+  unreachable: 'Your TREK server cannot reach Hammerhead.',
+};
+
+/** The same check as in the guide, as a button in the instance settings, next to the two fields. */
+async function checkCredentials(ctx) {
+  const app = client(ctx);
+  if (!app) return { ok: false, message: 'Enter the Client ID and the Client Secret and save them first.' };
+  if (!trekOrigin) {
+    const [fact] = await query(ctx, "SELECT value FROM facts WHERE name = 'origin'");
+    trekOrigin = fact ? fact.value : null;
+  }
+  // Hammerhead only tells the secrets apart for the redirect URL that is entered there.
+  if (!trekOrigin) return { ok: false, message: 'Open Settings > Plugins once in the browser, so that the plugin learns the address of this TREK. Then check again.' };
+  const { result } = await checkClient(app, trekOrigin + CALLBACK_PATH);
+  return { ok: result === 'accepted', message: CHECK_MESSAGE[result] };
 }
 
 /** Hammerhead sends the rider back here, in a browser tab of its own. */
@@ -256,6 +305,7 @@ async function disconnect(req, ctx) {
 module.exports = definePlugin({
   async onLoad(ctx) {
     background = ctx;
+    trekOrigin = null;
     forgetLooks();
     // Asked once: every call to TREK counts toward the rate limit.
     await useEngine(ctx);
@@ -288,7 +338,10 @@ module.exports = definePlugin({
     );
     await ctx.db.migrate('005_sent_at', 'ALTER TABLE sent_routes ADD COLUMN sent_at BIGINT NOT NULL DEFAULT 0');
     await ctx.db.migrate('006_removed', 'ALTER TABLE sent_routes ADD COLUMN removed INTEGER NOT NULL DEFAULT 0');
+    await ctx.db.migrate('007_facts', 'CREATE TABLE IF NOT EXISTS facts (name TEXT PRIMARY KEY, value TEXT NOT NULL)');
   },
+
+  actions: { checkCredentials },
 
   routes: [
     { method: 'GET', path: '/tours', auth: true, handler: listTours },

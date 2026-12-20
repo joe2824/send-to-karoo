@@ -21,6 +21,8 @@ Good to know:
 - Auto-sync runs when a member of the trip opens the trip, the dashboard or the Karoo tab, not at the moment a tour is saved: TREK does not let a plugin read trips in the background. It leaves trips that are over or archived alone.
 - Hammerhead currently refuses to update a route in place. The plugin then deletes the old route and creates it again, so better not change a tour while you are riding it.
 - Named stops are not sent as points of interest, and a tour over several days is sent as one route.
+- Hammerhead tells the credentials apart only for the redirect URL that is entered there. Open TREK under that very address, without a slash at the end; a second address, such as one in your home network, needs a redirect URL of its own at Hammerhead.
+- A new Client Secret signs every user out: they press **Sign in** once more.
 - Deleting a tour in TREK, or disconnecting under **Settings > Plugins**, leaves its route at Hammerhead.
 
 ## Screenshots
@@ -47,8 +49,8 @@ Good to know:
 Needs TREK 5 with the Tours add-on.
 
 1. Install the plugin under **Admin > Plugins** and switch it on.
-2. Open the **Karoo** tab of any trip as an administrator. It walks you through the Hammerhead developer account, with the redirect URL to copy, a ready-made logo for the app and a check of your credentials.
-3. Enter the Client ID and Client Secret under **Admin > Plugins > Karoo > ⋯ > Instance settings**.
+2. Open **Settings > Plugins** or the **Karoo** tab of any trip as an administrator. Both show the same guide: it walks you through the Hammerhead developer account, with the redirect URL to copy, a ready-made logo for the app and a check of your credentials.
+3. Enter the Client ID and Client Secret under **Admin > Plugins > Karoo > ⋯ > Instance settings** and save. Back in the guide, the plugin asks Hammerhead by itself whether it accepts them and says what to fix if not; **Check credentials** in the instance settings does the same.
 4. Every user presses **Sign in** once in the **Karoo** tab, in a browser. The TREK app cannot do the login.
 
 The redirect URL is `https://<your-trek>/api/plugins/send-to-karoo/callback`.
@@ -62,9 +64,9 @@ If a login or an upload fails, the tab shows Hammerhead's answer. Administrators
 Braucht TREK 5 mit dem Touren-Add-on.
 
 1. Das Plugin unter **Admin > Plugins** installieren und einschalten.
-2. Als Admin den Tab **Karoo** einer Reise öffnen. Er führt dich durch den Developer-Account bei Hammerhead, mit Redirect-URL zum Kopieren, fertigem Logo für die App und einer Prüfung deiner Zugangsdaten.
-3. Client ID und Client Secret unter **Admin > Plugins > Karoo > ⋯ > Instanz-Einstellungen** eintragen.
-4. Jeder Nutzer klickt einmal im Tab **Karoo** auf **Anmelden**, und zwar im Browser. In der TREK-App geht die Anmeldung nicht.
+2. Als Admin **Einstellungen > Plugins** oder den Tab **Karoo** einer Reise öffnen. Beide zeigen dieselbe Anleitung: Sie führt dich durch den Developer-Account bei Hammerhead, mit Redirect-URL zum Kopieren, fertigem Logo für die App und einer Prüfung deiner Zugangsdaten.
+3. Client ID und Client Secret unter **Admin > Plugins > Karoo > ⋯ > Instanz-Einstellungen** eintragen und speichern. Zurück in der Anleitung fragt das Plugin Hammerhead von selbst, ob es beide annimmt, und sagt sonst, was zu ändern ist; **Check credentials** in den Instanz-Einstellungen macht dasselbe.
+4. Jeder Nutzer klickt einmal im Tab **Karoo** oder unter **Einstellungen > Plugins** auf **Anmelden**, und zwar im Browser. In der TREK-App geht die Anmeldung nicht.
 
 Das Client Secret darf laut Hammerhead-Lizenz nicht geteilt werden, deshalb braucht jedes TREK einen eigenen Developer-Account. Die Nutzer brauchen keinen.
 

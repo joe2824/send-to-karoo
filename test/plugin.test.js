@@ -237,8 +237,46 @@ test('tells an accepted secret from a wrong one, for administrators only', async
   assert.match(calls[0].body, /redirect_uri=https%3A%2F%2Ft%2Fapi%2Fplugins%2Fsend-to-karoo%2Fcallback/);
   answer = () => ({ status: 401, body: { message: 'bad client' } });
   assert.deepEqual((await app.check()).body, { result: 'same', detail: 'HTTP 401 bad client' });
+  answer = () => ({ status: 401, body: { message: 'invalid_auth_request' } });
+  assert.equal((await app.check()).body.result, 'address', 'the Client ID or the redirect URL is not the one at Hammerhead');
   assert.equal((await (await setup({ config: {}, connected: false })).check()).body.result, 'missing');
   assert.equal((await app.check(false)).status, 403);
+});
+
+test('checks the credentials from the instance settings as well', async () => {
+  assert.deepEqual(manifest.actions.map((a) => [a.key, a.scope]), [['checkCredentials', 'instance']]);
+  const app = await setup();
+  answer = (c) => (c.body.includes('client_secret=secret') ? { status: 400, body: { error: 'invalid_grant' } } : { status: 401, body: { error: 'invalid_client' } });
+  // Hammerhead tells the secrets apart only for the redirect URL entered there, and the button has
+  // no browser page to ask: it waits for the address an administrator's browser reports.
+  const before = calls.length;
+  await app.list({ id: 1 });
+  const unknown = await plugin.actions.checkCredentials(app.host.ctx);
+  assert.deepEqual([unknown.ok, calls.length], [false, before], 'a rider cannot set the address');
+  assert.match(unknown.message, /Settings > Plugins/);
+  await app.list({ id: 1, isAdmin: true });
+  assert.equal((await plugin.actions.checkCredentials(app.host.ctx)).ok, true);
+  assert.match(calls.at(-1).body, /redirect_uri=https%3A%2F%2Ftrek\.example%2Fapi%2Fplugins%2Fsend-to-karoo%2Fcallback/);
+  answer = () => ({ status: 401, body: { error: 'invalid_client' } });
+  const refused = await plugin.actions.checkCredentials(app.host.ctx);
+  assert.match(refused.message, /wrong secret/);
+  answer = () => ({ status: 401, body: { message: 'invalid_auth_request' } });
+  const address = await plugin.actions.checkCredentials(app.host.ctx);
+  assert.match(address.message, /redirect URL/);
+  for (const { ok, message } of [unknown, refused, address]) assert.ok(!ok && message.length <= 200, message);
+  const count = calls.length;
+  const empty = await setup({ config: {}, connected: false });
+  assert.deepEqual([(await plugin.actions.checkCredentials(empty.host.ctx)).ok, calls.length], [false, count]);
+});
+
+test('tells the settings page whether the admin set it up', async () => {
+  const prefs = (app) => plugin.routes.find((r) => r.path === '/preferences' && r.method === 'GET').handler({ user: { id: 1 }, query: {} }, app.host.ctx);
+  assert.equal(JSON.parse((await prefs(await setup())).body).configured, true);
+  const signIn = (app) => plugin.routes.find((r) => r.path === '/preferences' && r.method === 'GET').handler({ user: { id: 1 }, query: { origin: 'https://trek.example' } }, app.host.ctx);
+  const offline = JSON.parse((await signIn(await setup({ connected: false }))).body);
+  assert.match(offline.loginUrl, /redirect_uri=https%3A%2F%2Ftrek\.example%2Fapi%2Fplugins%2Fsend-to-karoo%2Fcallback/);
+  assert.equal(JSON.parse((await prefs(await setup({ connected: false }))).body).loginUrl, null, 'no login without a browser address');
+  assert.equal(JSON.parse((await prefs(await setup({ config: {}, connected: false }))).body).configured, false);
 });
 
 test('signs in the way the Hammerhead API documents it', async () => {

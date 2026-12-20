@@ -6,6 +6,8 @@
   <title>Karoo</title>
   <!-- trek:ui -->
   <style>
+    :root { --route: #1c8a61; --outdated: #b26a00; --line: var(--border-primary); }
+    [data-theme="dark"] { --route: #4fd0a0; --outdated: #f4b85a; }
     .row { display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
     .row + .row { border-top: 1px solid var(--border-primary); }
     label.row { cursor: pointer; }
@@ -15,11 +17,15 @@
     [hidden] { display: none !important; }
     .words { flex: 1; min-width: 0; }
     .words b { display: block; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .words code { display: block; margin-top: 3px; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; user-select: text; }
     .words span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
     .switch { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: var(--text-faint); cursor: pointer; transition: background 0.15s; }
     .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
     .switch:checked { background: #1c8a61; }
     .switch:checked::after { transform: translateX(16px); }
+    #setup { padding: 18px 16px 16px; border-top: 1px solid var(--border-primary); }
+    #setup h2 { margin: 0 0 6px; font-size: 15px; font-weight: 650; color: var(--text-primary); }
+    #setup > p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
     .switch:focus-visible { outline: 2px solid #1c8a61; outline-offset: 2px; }
   </style>
 </head>
@@ -31,9 +37,17 @@
   <div class="row" id="account" hidden>
     <span class="dot" id="dot"></span>
     <span class="words"><b id="account-title"></b><span id="account-hint"></span></span>
+    <button class="trek-btn trek-btn--primary" id="connect" hidden></button>
     <button class="trek-btn trek-btn--secondary" id="disconnect"></button>
   </div>
+  <section id="setup" hidden>
+    <h2 id="setup-title"></h2>
+    <p id="setup-intro"></p>
+    <ol id="setup-steps"></ol>
+    <p class="hint" id="setup-note"></p>
+  </section>
   <script src="./texts.js"></script>
+  <script src="./setup.js"></script>
   <script src="./settings.js"></script>
 </body>
 </html>
