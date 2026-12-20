@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup guide
+    url: https://github.com/joe2824/send-to-karoo#setup
+    about: Read the setup steps and "Good to know" before opening an issue
+  - name: Bug in TREK itself
+    url: https://github.com/liketrek/TREK/issues
+    about: Problems that also happen without the Karoo plugin belong in the TREK repository
+  - name: Hammerhead developer account
+    url: https://support.hammerhead.io/hc/en-us/articles/43558376710683-Creating-a-Developer-Account
+    about: Hammerhead's own guide to creating the developer account and its credentials

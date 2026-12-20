@@ -1,0 +1,131 @@
+name: Bug Report
+description: Something in the Karoo plugin does not work as it should
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Pre-flight checklist
+      options:
+        - label: I have searched [existing issues](https://github.com/joe2824/send-to-karoo/issues) and this bug has not been reported yet
+          required: true
+        - label: I am running the latest version of the plugin
+          required: true
+        - label: I have read the [README](https://github.com/joe2824/send-to-karoo#readme), including "Good to know", and my issue is not covered there
+          required: true
+        - label: The problem is in this plugin, not in TREK itself (TREK bugs belong in the [TREK repository](https://github.com/liketrek/TREK/issues))
+          required: true
+
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Plugin version
+      description: Found under Admin → Plugins → Karoo
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: trek_version
+    attributes:
+      label: TREK version
+      description: Found in Settings → About, or in the Docker image tag
+      placeholder: "e.g. 5.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - Setup (developer account, Client ID and Secret, redirect URL)
+        - Signing in with the SRAM / Hammerhead account
+        - Sending a tour
+        - Updating or re-sending a tour
+        - Auto-sync
+        - Status shown in the Karoo tab
+        - The route on the Karoo or in the Hammerhead Dashboard
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+      placeholder: When I do X, Y happens instead of Z…
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Step-by-step instructions to reliably trigger the bug.
+      placeholder: |
+        1. Open the Karoo tab of a trip
+        2. Press '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tour_source
+    attributes:
+      label: Kind of tour
+      description: If the bug is about a particular tour, where does it come from?
+      options:
+        - Planned in TREK
+        - Imported GPX
+        - Imported KML / KMZ
+        - Several kinds
+        - Not about a particular tour
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: Accessing TREK from
+      options:
+        - Desktop browser
+        - Mobile browser
+        - TREK app
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser (if applicable)
+      placeholder: "e.g. Chrome 124, Firefox 125, Safari 17"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Hammerhead's answer or error log
+      description: |
+        The message shown in the Karoo tab, or the entries under Admin → Plugins → Karoo → ⋯ → View error log.
+        **Remove your Client Secret, tokens and e-mail address before pasting.**
+      render: shell
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag and drop screenshots here if applicable.
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that might help to understand the issue.
